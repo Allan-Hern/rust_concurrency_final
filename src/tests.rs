@@ -87,6 +87,35 @@ fn cpu_budget_limits_expensive_tasks() {
 }
 
 #[test]
+fn dispatch_skips_jobs_that_do_not_fit_current_capacity() {
+    let mut policy = Solution::default();
+    for (id, cpu_cost) in [(1, 60), (2, 60), (3, 10)] {
+        policy.push(WaitingTask {
+            task: Task {
+                id,
+                kind: TaskKind::Io,
+                duration_ms: 20,
+                cpu_cost,
+            },
+            arrived_at: Duration::ZERO,
+        });
+    }
+
+    let limited = Capacity {
+        slots: NUM_WORKERS,
+        budget: 40,
+    };
+    assert_eq!(policy.pop(limited, Duration::ZERO).unwrap().task.id, 3);
+    assert!(policy.pop(limited, Duration::ZERO).is_none());
+    let available = Capacity {
+        slots: NUM_WORKERS,
+        budget: CPU_BUDGET,
+    };
+    assert_eq!(policy.pop(available, Duration::ZERO).unwrap().task.id, 1);
+    assert_eq!(policy.pop(available, Duration::ZERO).unwrap().task.id, 2);
+}
+
+#[test]
 fn zero_cost_tasks_still_need_worker_slots() {
     let result = run_tasks(tasks(20, 0), Duration::ZERO);
     assert_eq!(result.counters.completed, 20);
@@ -266,6 +295,22 @@ fn burst() {
     let r = run_tasks(tasks(50, 10), Duration::ZERO);
     assert_eq!(r.counters.completed, 50);
     assert!(r.counters.peak_cpu <= 100);
+}
+
+#[test]
+fn workers_execute_jobs_concurrently() {
+    let mut batch = tasks(NUM_WORKERS as u32, 10);
+    for task in &mut batch {
+        task.duration_ms = 250;
+    }
+    let result = run_tasks(batch, Duration::ZERO);
+
+    let latest_start = result.tasks.iter().map(|task| task.start).max().unwrap();
+    let earliest_finish = result.tasks.iter().map(|task| task.finish).min().unwrap();
+    assert!(
+        latest_start < earliest_finish,
+        "latest start {latest_start:?} should precede earliest finish {earliest_finish:?}"
+    );
 }
 
 #[test]
