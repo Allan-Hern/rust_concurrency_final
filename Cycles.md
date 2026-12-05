@@ -18,6 +18,8 @@ As I observed in solutions.rs the main problems stemming from the previous devel
 
 4) instead of using the available variables from the Client we hard coded the budget, fine if we keep the 100 budget but it would be better to utilize the variables given instead of hardcoding
 
+5) in run_workers the lock is held by a single worker because the lock guard stays alive while completing a job. this causes one worker to prevent others frm receiving work since it maintains the lock.
+
 ## 2. Engagement ##
 
 To fix the issues present in the application I've implimented the following changes:
@@ -29,6 +31,8 @@ To fix the issues present in the application I've implimented the following chan
 3) changed the variables here, we only need to wait on E and Z, or more specifically, until the producer stops and the current queue is empty. if both are true then all jobs are completed and we can stop.
 
 4) Instead of hard coding we import CPU_BUDGET from client::workload and use that as our max budget with the difference being obtained from c.cpu_reserved to determine our current available budget
+
+5) to fix this issue I implimented a seperate loop so that workers recieve a job, then release the mutex before starting work, so that other workers are not prevented from taking jobs.
 
 ## 3. Discourse ##
 
