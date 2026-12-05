@@ -36,6 +36,13 @@ To fix the issues present in the application I've implimented the following chan
 
 ## 3. Discourse ##
 
+Though I reached out to several other peers I was only able to get a reply from one individual, I thank Ana Garcia Suarez for her insights on the problem. 
+
+She utilized a better method to analyze the program than I had, instead of only combing through the code to understand she utilized the build in tests to assess the various aspects of the codebase to fix, I neglected to do this before creating my solution and only cameback to fix issues after I created my initial commits. 
+
+I can appreciate that her approach was very scientific in nature and its insightful to see how I might approach a project like this in the future.
+
+Overall She came to similar conclusions to the issues I found, and implimented similar solutions such as the stop condition being changed to when the queue is empty and arrivals being closed. 
 
 
 ## 4. Reflections ##
@@ -43,3 +50,5 @@ To fix the issues present in the application I've implimented the following chan
 to begin with the project I had some trouble, initially it was quite overwhelming having a project handed off and I struggled to analyze what I was looking at. However after reviewing the code more piece by piece and consulting the read me and client document I was able to find some of the primary issues that held this project back. Though I'm unsure how I'd approach the FIFO issue, currently my code looks for best fit over strick FIFO, and while that makes it so we aren't hanging on high cost jobs it does mean we can pass over them multiple times. It would perhaps be more fair to impliment an age-limit on jobs so that we don't pass them over after x-amount of times but I'm not sure how I'd impliment that. 
 
 For now this solution seems to work, I think that high cost jobs being passed over causes the solution to be slightly slower than baseline in some cases, I've ran the test comparison with baseline multiple times and come to different results from slight slower to much faster, I assume it has to do with the timing on us getting certain jobs. But overall I think this optimizes the solution better than the junior dev had it prior
+
+after comparison with my peer I find I took what I might call a brute force method to fixing this codebase. Rather than using the tools at my disposal. In the future I could certainly disect tests instead to find problems and work backwards from there. This way I waste less time diagnosing the codebase through simply reading it and instead I can instantly get an Idea of what is wrong. 
