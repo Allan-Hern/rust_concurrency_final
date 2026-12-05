@@ -22,7 +22,7 @@ impl Policy for Solution {
 
     fn pop(&mut self, f: Capacity, _t: Duration) -> Option<WaitingTask> {
 
-        //changed away from FIFO
+        //Senior: changed away from FIFO
         //now we pop the first job that fits in the budget
         let index = self.q.iter().position(|job| f.fits(job))?;
         self.q.remove(index)
@@ -88,7 +88,14 @@ impl Solution {
         p: Arc<Pool>,
     ) -> Vec<TaskRecord> {
         let mut v = Vec::new();
-        while let Ok(x) = rx.lock().unwrap().recv() {
+        loop {
+            let result = {
+                let reciever = rx.lock().expect("worker reciever mutex poisoned");
+                reciever.recv()
+            };
+            let Ok(x) = result else {
+                break;
+            };
             let t = x.task;
             let a = p.start_task(w, &t);
             t.run();
