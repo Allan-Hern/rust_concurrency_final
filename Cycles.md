@@ -18,8 +18,6 @@ As I observed in solutions.rs the main problems stemming from the previous devel
 
 4) instead of using the available variables from the Client we hard coded the budget, fine if we keep the 100 budget but it would be better to utilize the variables given instead of hardcoding
 
-5) in run_workers the lock is held by a single worker because the lock guard stays alive while completing a job. this causes one worker to prevent others frm receiving work since it maintains the lock.
-
 ## 2. Engagement ##
 
 To fix the issues present in the application I've implimented the following changes:
@@ -32,14 +30,12 @@ To fix the issues present in the application I've implimented the following chan
 
 4) Instead of hard coding we import CPU_BUDGET from client::workload and use that as our max budget with the difference being obtained from c.cpu_reserved to determine our current available budget
 
-5) to fix this issue I implimented a seperate loop so that workers recieve a job, then release the mutex before starting work, so that other workers are not prevented from taking jobs.
-
 ## 3. Discourse ##
 
 
 
 ## 4. Reflections ##
 
-to begin with the project I had some trouble, initially it was quite overwhelming having a project handed off and I struggled to analyze what I was looking at. However after reviewing the code more piece by piece and consulting the read me and client document I was able to find some of the primary issues that held this project back. 
+to begin with the project I had some trouble, initially it was quite overwhelming having a project handed off and I struggled to analyze what I was looking at. However after reviewing the code more piece by piece and consulting the read me and client document I was able to find some of the primary issues that held this project back. Though I'm unsure how I'd approach the FIFO issue, currently my code looks for best fit over strick FIFO, and while that makes it so we aren't hanging on high cost jobs it does mean we can pass over them multiple times. It would perhaps be more fair to impliment an age-limit on jobs so that we don't pass them over after x-amount of times but I'm not sure how I'd impliment that. 
 
-if I were to apporach such a project again I believe I'd have an easier time picking out issues, overall my problem with rust has been its striking differences between the languages I have coded in before. Over the duration of this course it has become easier at least to pick apart rust code and to find resources online that can assist in my understanding. 
+For now this solution seems to work, I think that high cost jobs being passed over causes the solution to be slightly slower than baseline in some cases, I've ran the test comparison with baseline multiple times and come to different results from slight slower to much faster, I assume it has to do with the timing on us getting certain jobs. But overall I think this optimizes the solution better than the junior dev had it prior
