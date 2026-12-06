@@ -18,7 +18,7 @@ As I observed in solutions.rs the main problems stemming from the previous devel
 
 4) instead of using the available variables from the Client we hard coded the budget, fine if we keep the 100 budget but it would be better to utilize the variables given instead of hardcoding
 
-5) in run_workers the lock is held by a single worker because the lock guard stays alive while completing a job. this causes one worker to prevent others frm receiving work since it maintains the lock.
+5) in run_workers the lock is held by a single worker because the lock guard stays alive while completing a job. this causes one worker to prevent others from receiving work since it maintains the lock.
 
 ## 2. Engagement ##
 
@@ -26,7 +26,7 @@ To fix the issues present in the application I've implimented the following chan
 
 1) Instead of strict FIFO we instead utilize a system that scans the stack starting from first job and looking for one that will fit the current budget, this way we do not hang on jobs that go over budget. While this may cause high-cost jobs to be passed over multiple times it ensure we are not waiting on low cost jobs because of high cost ones.
 
-2) instead of allocating in on_start we instead allocate budget in on_dispatch. this way we will not start jobs we do not dispatch jobs we do not have budget for yet. 
+2) instead of allocating in on_start we instead allocate budget in on_dispatch. this way we will not dispatch jobs we do not have budget for yet. 
 
 3) changed the variables here, we only need to wait on E and Z, or more specifically, until the producer stops and the current queue is empty. if both are true then all jobs are completed and we can stop.
 
@@ -72,8 +72,18 @@ Overall it seems we had a similar approach and was able to make these observatio
 
 ## 4. Reflections ##
 
-to begin with the project I had some trouble, initially it was quite overwhelming having a project handed off and I struggled to analyze what I was looking at. However after reviewing the code more piece by piece and consulting the read me and client document I was able to find some of the primary issues that held this project back. Though I'm unsure how I'd approach the FIFO issue, currently my code looks for best fit over strick FIFO, and while that makes it so we aren't hanging on high cost jobs it does mean we can pass over them multiple times. It would perhaps be more fair to impliment an age-limit on jobs so that we don't pass them over after x-amount of times but I'm not sure how I'd impliment that. 
+to begin with the project I had some trouble, initially it was quite overwhelming having a project handed off and I struggled to analyze what I was looking at. However after reviewing the code more piece by piece and consulting the read me and client document I was able to find some of the primary issues that held this project back. Though I'm unsure how I'd approach the FIFO issue, currently my code looks for best fit over strick FIFO, and while that makes it so we aren't hanging on high cost jobs it does mean we can pass over them multiple times. It would perhaps be more fair to impliment an age-limit on jobs so that we don't pass them over after x-amount of times. If I were to take a rough idea of how I'd approach it I'd impliment a following
 
-For now this solution seems to work, I think that high cost jobs being passed over causes the solution to be slightly slower than baseline in some cases, I've ran the test comparison with baseline multiple times and come to different results from slight slower to much faster, I assume it has to do with the timing on us getting certain jobs. But overall I think this optimizes the solution better than the junior dev had it prior
+the best combinations of our budget are as follows
 
-after comparison with my peers I find I took what I might call a brute force method to fixing this codebase. Rather than using the tools at my disposal. In the future I could certainly disect tests instead to find problems and work backwards from there. This way I waste less time diagnosing the codebase through simply reading it and instead I can instantly get an Idea of what is wrong. 
+6 10 cost jobs and 1 35 cost job fills the budget to 95 and leaves us with one worker waiting. 
+
+3 10 cost jobs and 2 35 cost jobs fills the budget to 100 and leaves us with 3 workers waiting 
+
+I believe other combinations result in  a large part of the budget being unused or not enough workers to fill the budget. 
+
+we could impliment a system that accounts for the budget available and the current jobs being run with it seeking to create one of these optimal combinations or defaulting to best fit. I'm unsure how I'd impliment this solution as of right now but discussion with my peers made me realize I could do more than settle for my first instict which was best fit. 
+
+For now this solution seems to work, I think that high cost jobs being passed over causes the solution to be slightly slower than baseline in some cases, I've ran the test comparison with baseline multiple times and come to different results from slight slower (around 4-5 percent slower in most cases) to much faster (between 50 and 20 percent faster in rare cases), I assume it has to do with the timing on us getting certain jobs. But from discussing with my peers it seems that this solution at least better reflects the baseline and is more inline with what the client invisioned as opposed to the initial state of the project left by the junior dev.
+
+As an additional note after comparison with my peers I find I took what I might call a brute force method to fixing this codebase. Rather than using the tools at my disposal. In the future I could certainly utilize the tests already implimented instead to find problems and work backwards from there. This way I waste less time diagnosing the codebase through simply reading it and instead I can instantly get an Idea of what is wrong. I could also have afforded to try different methods beyond my first instinct. I passed over fifo because I thought hanging would cause us to slow down, but perhaps I should have tested FIFO and best fit over several iterations of data to determine which was better.
