@@ -36,16 +36,39 @@ To fix the issues present in the application I've implimented the following chan
 
 ## 3. Discourse ##
 
-Though I reached out to several other peers I was only able to get a reply from one individual, I thank Ana Garcia Suarez for her insights on the problem. 
+After reaching out to some of my peers I was able to get a hold of Ana garcia to discuss our solutions 
 
-She utilized a better method to analyze the program than I had, instead of only combing through the code to understand she utilized the build in tests to assess the various aspects of the codebase to fix, I neglected to do this before creating my solution and only cameback to fix issues after I created my initial commits. 
+She utilized a better method to analyze the program than I had, instead of only combing through the code to understand she utilized the built in tests to assess the various aspects of the codebase to fix, I neglected to do this before creating my solution and only cameback to fix issues after I created my initial commits. 
 
 I can appreciate that her approach was very scientific in nature and its insightful to see how I might approach a project like this in the future.
 
-Overall She came to similar conclusions to the issues I found, and implimented similar solutions such as the stop condition being changed to when the queue is empty and arrivals being closed. 
+Overall She came to similar conclusions to the issues I found, and implimented similar solutions such as the stop condition being changed to when the queue is empty and arrivals being closed, although unlike her I changed this as I didn't want to hang too long since theoretically I thought a 35 cost job for example could block for the duration of 3-4 10 cost jobs as depening on the available budget when a high cost job came first it could result in a longer time till that job has the budget available to be completed. In the end I find I could take a lot from her apporach to the project in future projects I migh take on.
+
+she also gave me the following feedback: 
+
+    Observations on teammate's Work: Based on the cycle write-up, we both focused on fixing the concurrency, budget, and shutdown problems. We made different choices for scheduling. I kept FIFO, while he chose First Fit so smaller jobs wouldn't have to wait behind larger ones. I also liked that he considered fairness and suggested aging as a possible improvement. My cycles focus more on showing test results and evidence, while his explain the design choices and what he learned along the way.
 
 I also recevied a reply from Arly Garcia, who used a similar method to ana utilizing the tests to find where the problems where and then writing new tests to account for those issues in her fixes. she also identified the worker bottle-neck that stopped other workers from doing tasks, as well as the application stopping when it shouldn't and, the going over budget due to a miss-match in where the budget was allocated
 
+Then I consulted Dominick Bush on his solution. He identified 4 problems, the lock issue causing only 1 worker to work, the budget being unaccounted for by the dispatcher, the program stopping before all jobs were done, and the FIFO scheduling.
+
+to fix these issues he followed a similar approach to my solutions however he was more thorough in his research for the method of scheduling, rather than settling for best fit he tried the following:
+
+    1. longest job first
+    2. shortest job first
+    3. first fit
+
+While he did keep first fit I had not considered these alternate methods and in the future it might be worth considering not stopping at my first instinct and instead exploring additional solutions that may yield differing results.
+
+Overall it seems we had a similar approach and was able to make these observations about my coding:
+
+    Allan noticed some of the same problems I found in the original code.
+
+    He mentioned that FIFO could cause jobs to wait just because the first job did not fit the available budget. He also noticed that the budget was being counted too late and that the program could stop before the producer finished.
+
+    He also pointed out that we should use the variables provided by the client instead of hardcoding the budget.
+
+    His approach was similar to mine because he also changed the scheduling and moved the budget reservation to `on_dispatch`.
 
 ## 4. Reflections ##
 
