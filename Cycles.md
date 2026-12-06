@@ -44,6 +44,8 @@ I can appreciate that her approach was very scientific in nature and its insight
 
 Overall She came to similar conclusions to the issues I found, and implimented similar solutions such as the stop condition being changed to when the queue is empty and arrivals being closed. 
 
+I also recevied a reply from Arly Garcia, who used a similar method to ana utilizing the tests to find where the problems where and then writing new tests to account for those issues in her fixes. she also identified the worker bottle-neck that stopped other workers from doing tasks, as well as the application stopping when it shouldn't and, the going over budget due to a miss-match in where the budget was allocated
+
 
 ## 4. Reflections ##
 
@@ -51,4 +53,4 @@ to begin with the project I had some trouble, initially it was quite overwhelmin
 
 For now this solution seems to work, I think that high cost jobs being passed over causes the solution to be slightly slower than baseline in some cases, I've ran the test comparison with baseline multiple times and come to different results from slight slower to much faster, I assume it has to do with the timing on us getting certain jobs. But overall I think this optimizes the solution better than the junior dev had it prior
 
-after comparison with my peer I find I took what I might call a brute force method to fixing this codebase. Rather than using the tools at my disposal. In the future I could certainly disect tests instead to find problems and work backwards from there. This way I waste less time diagnosing the codebase through simply reading it and instead I can instantly get an Idea of what is wrong. 
+after comparison with my peers I find I took what I might call a brute force method to fixing this codebase. Rather than using the tools at my disposal. In the future I could certainly disect tests instead to find problems and work backwards from there. This way I waste less time diagnosing the codebase through simply reading it and instead I can instantly get an Idea of what is wrong. 
